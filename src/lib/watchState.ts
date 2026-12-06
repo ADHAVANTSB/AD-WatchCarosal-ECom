@@ -1,49 +1,69 @@
 import * as THREE from 'three';
 import { products } from './data';
 
-export type WatchState = {
-  progress: number;
-  index: number;
-  x: number;
-  y: number;
-  z: number;
-  scale: number;
-  rotX: number;
-  rotY: number;
-  rotZ: number;
-  pointerX: number;
-  pointerY: number;
-  colors: Record<'case' | 'strap' | 'accent' | 'circle' | 'backdrop', THREE.Color>;
-};
+export type ColorKey = 'case' | 'strap' | 'accent' | 'circle' | 'backdrop';
 
-const first = products[0].colors;
+type WatchColors = Record<ColorKey, THREE.Color>;
 
-export const watchState: WatchState = {
+export type Point = { x: number; y: number; z: number };
+export type Rotation = { x: number; y: number; z: number };
+
+export const colorKeys: ColorKey[] = [
+  'case',
+  'strap',
+  'accent',
+  'circle',
+  'backdrop',
+];
+
+function productColors(index: number): WatchColors {
+  const colors = products[index].colors;
+  return {
+    case: new THREE.Color(colors.case),
+    strap: new THREE.Color(colors.strap),
+    accent: new THREE.Color(colors.accent),
+    circle: new THREE.Color(colors.circle),
+    backdrop: new THREE.Color(colors.backdrop),
+  };
+}
+
+export const watchState = {
   progress: 0,
   index: 0,
   x: -1.2,
   y: 0,
   z: 0,
-  scale: 1.12,
-  rotX: 0.04,
-  rotY: 0.05,
-  rotZ: -0.03,
+  scale: 1,
+  rotX: 0,
+  rotY: 0,
+  rotZ: 0,
   pointerX: 0,
   pointerY: 0,
-  colors: {
-    case: new THREE.Color(first.case),
-    strap: new THREE.Color(first.strap),
-    accent: new THREE.Color(first.accent),
-    circle: new THREE.Color(first.circle),
-    backdrop: new THREE.Color(first.backdrop),
-  },
+  colors: productColors(0),
 };
 
-export const colorKeys = ['case', 'strap', 'accent', 'circle', 'backdrop'] as const;
+export function isCompact() {
+  return window.innerWidth <= 768;
+}
+export function targetPose(index: number, compact = isCompact()) {
+  const product = products[index];
+  const n = index + 1;
+  return {
+    x: compact ? 0 : product.side === 'left' ? -1.2 : 1.6,
+    y: compact ? 0.75 : 0,
+    z: 0,
+    scale: compact ? 0.85 : 1,
+    rotX: 0.08 + Math.sin(n * 1.3) * 0.08,
+    rotY:
+      (product.side === 'left' ? -0.25 : 0.25) +
+      Math.cos(n * 0.9) * 0.12,
+    rotZ: 0,
+  };
+}
 
 export function resetWatchState(index = 0) {
-  const product = products[index];
-  const pose = targetPose(index, isCompact());
+  const pose = targetPose(index);
+  const colors = productColors(index);
   watchState.index = index;
   watchState.x = pose.x;
   watchState.y = pose.y;
@@ -52,37 +72,11 @@ export function resetWatchState(index = 0) {
   watchState.rotX = pose.rotX;
   watchState.rotY = pose.rotY;
   watchState.rotZ = pose.rotZ;
-  colorKeys.forEach((key) => watchState.colors[key].set(product.colors[key]));
-}
-
-function isCompact() {
-  return typeof window !== 'undefined' && window.innerWidth <= 900;
-}
-
-export function targetPose(index: number, compact: boolean) {
-  const product = products[index];
-  if (compact) {
-    return {
-      x: 0,
-      y: 0.65,
-      z: 0,
-      scale: 0.86,
-      rotX: 0.03,
-      rotY: 0.03,
-      rotZ: -0.03,
-    };
-  }
-  return {
-    x: product.side === 'left' ? -1.2 : 1.6,
-    y: 0,
-    z: 0,
-    scale: 1.12,
-    rotX: 0.04,
-    rotY: 0.05,
-    rotZ: -0.03,
-  };
+  colorKeys.forEach((key) => watchState.colors[key].copy(colors[key]));
 }
 
 export function setProgress(progress: number) {
-  watchState.progress = progress;
+  const clamped = Math.min(1, Math.max(0, progress));
+  watchState.progress = clamped;
+  watchState.index = Math.round(clamped * (products.length - 1));
 }

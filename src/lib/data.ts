@@ -25,7 +25,7 @@ export const products: Product[] = [
     name: 'Super Luxury',
     tagline: 'The signature',
     description:
-      'Meticulously crafted from aerospace-grade titanium and domed sapphire crystal. The absolute pinnacle of modern horology and uncompromising design.',
+      'Milled from aerospace-grade titanium and capped with domed sapphire, this is the purest expression of the ADHAVAN line — restrained, luminous and built to disappear into a lifetime of wear.',
     price: 599,
     side: 'left',
     collection: '01 / Signature',

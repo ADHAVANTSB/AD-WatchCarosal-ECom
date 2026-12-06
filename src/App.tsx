@@ -36,7 +36,7 @@ export default function App() {
   const [bootGone, setBootGone] = useState(false);
   const cart = useCart();
   const { format } = usePricing();
-  const compact = useMediaQuery('(max-width: 900px)');
+  const compact = useMediaQuery('(max-width: 768px)');
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -74,7 +74,7 @@ export default function App() {
     resetWatchState(0);
     watchState.progress = 0;
 
-    const localCompact = window.matchMedia('(max-width: 900px)').matches;
+    const localCompact = window.matchMedia('(max-width: 768px)').matches;
     const pose = targetPose(0, localCompact);
     watchState.x = pose.x;
     watchState.y = pose.y;
@@ -114,7 +114,7 @@ export default function App() {
           rotX: next.rotX,
           rotY: next.rotY,
           rotZ: next.rotZ,
-          duration: 1,
+          duration: 0.5,
           ease: 'power2.inOut',
         },
         at,
@@ -128,7 +128,7 @@ export default function App() {
             r: target.r,
             g: target.g,
             b: target.b,
-            duration: 1,
+            duration: 0.5,
             ease: 'power2.inOut',
           },
           at,

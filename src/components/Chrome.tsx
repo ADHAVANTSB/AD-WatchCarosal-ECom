@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { Search, ShoppingBag, User } from 'lucide-react';
+import { Search, ShoppingCart, User } from 'lucide-react';
 import { brand, products } from '../lib/data';
 import { watchState } from '../lib/watchState';
 
@@ -39,22 +39,23 @@ export function Chrome({
       }
       if (leftCircle.current) {
         leftCircle.current.style.backgroundColor =
-          watchState.colors.circle.getStyle();
+          watchState.colors.backdrop.getStyle();
       }
       if (rightCircle.current) {
         rightCircle.current.style.backgroundColor =
-          watchState.colors.circle.getStyle();
+          watchState.colors.backdrop.getStyle();
       }
 
       const progress = watchState.progress * (products.length - 1);
       slides.current.forEach((slide, index) => {
         if (!slide) return;
         const distance = index - progress;
-        const visibility = Math.max(0, 1 - Math.abs(distance) / 0.43);
-        const eased = visibility * visibility * (3 - 2 * visibility);
+        const gap = Math.abs(distance);
+        const eased = gap < 0.4 ? Math.sin((1 - gap / 0.4) * (Math.PI / 2)) : 0;
         slide.style.opacity = String(eased);
-        slide.style.transform = `translate3d(0, ${-distance * 60}px, 0)`;
-        slide.style.pointerEvents = eased > 0.82 ? 'auto' : 'none';
+        slide.style.transform = `translate3d(0, ${distance * 60}px, 0)`;
+        slide.style.pointerEvents = eased > 0.8 ? 'auto' : 'none';
+        slide.style.visibility = eased > 0 ? 'visible' : 'hidden';
         slide.setAttribute('aria-hidden', String(eased < 0.05));
       });
 
@@ -135,7 +136,7 @@ export function Chrome({
               aria-label={`Cart, ${cartCount} items`}
               onClick={() => onOpenPanel('cart')}
             >
-              <ShoppingBag strokeWidth={1.4} />
+              <ShoppingCart strokeWidth={1.4} />
               {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
             </button>
           </div>
