@@ -104,8 +104,10 @@ asset from that project is included here. VeloriQ is a separate project and is
 not affiliated with ADHAVAN.
 
 The smartwatch geometry and all five dials are generated procedurally in this
-repository. Product names, copy, brand identity and interface implementation are
-original to this project.
+repository. The brand identity, interface implementation and procedural models
+are original to this project. The collection is a demonstration inspired by the
+public VeloriQ showcase; no source code, model files, images or other design
+assets from that project are included.
 
 ## Licence
 
