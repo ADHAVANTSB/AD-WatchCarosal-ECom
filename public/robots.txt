@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://adhavantsb.github.io/AD-WatchCarosal-ECom/sitemap.xml
